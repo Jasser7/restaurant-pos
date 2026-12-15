@@ -36,7 +36,7 @@ class Seed {
   ];
 
   static const List<DeliveryZone> zones = [
-    DeliveryZone(id: 'zone-karmania', name: 'الكرمانية', fee: 1000, etaMinutes: 20),
+    DeliveryZone(id: 'zone-downtown', name: 'وسط البلد', fee: 1000, etaMinutes: 20),
     DeliveryZone(id: 'zone-bandar', name: 'بندر سوهاج', fee: 1500, etaMinutes: 30),
     DeliveryZone(id: 'zone-thani', name: 'الحي الثاني', fee: 2000, etaMinutes: 40),
   ];
