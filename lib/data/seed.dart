@@ -42,10 +42,10 @@ class Seed {
   ];
 
   static const List<PromoCode> promos = [
-    PromoCode(code: 'ZUR10', kind: DiscountKind.percent, value: 10),
+    PromoCode(code: 'SAVE10', kind: DiscountKind.percent, value: 10),
     PromoCode(code: 'WELCOME15', kind: DiscountKind.fixed, value: 1500),
   ];
 
-  static const String restaurantName = 'مطعم زُر';
+  static const String restaurantName = 'مطعمي';
   static const String managerPin = '2468';
 }

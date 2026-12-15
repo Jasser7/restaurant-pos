@@ -105,7 +105,7 @@ class _BrandHero extends StatelessWidget {
         ),
         const SizedBox(height: 24),
         const Text(
-          'زُر POS',
+          'Restaurant POS',
           style: TextStyle(
             color: Colors.white,
             fontSize: 40,

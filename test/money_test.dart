@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zur_pos/core/money.dart';
+import 'package:restaurant_pos/core/money.dart';
 
 void main() {
   group('Money.format', () {

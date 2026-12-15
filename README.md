@@ -1,4 +1,4 @@
-# Zur POS (زُر POS)
+# Restaurant POS
 
 An Arabic, right-to-left point of sale for a small restaurant. It covers the whole
 counter shift: take the order, apply a discount, add a delivery zone, collect cash or
@@ -18,7 +18,7 @@ the order can be dine-in, takeaway or delivery. On a narrow screen the cart coll
 into a bottom bar and opens as a sheet.
 
 **Typed discounts.** A discount can be a percentage, a fixed amount, or a promo code
-(`ZUR10` for 10%, `WELCOME15` for 15 EGP out of the box). Discounts apply to the items
+(`SAVE10` for 10%, `WELCOME15` for 15 EGP out of the box). Discounts apply to the items
 only: a delivery fee is added after the discount and is never discounted, and no total
 can go negative.
 

@@ -4,15 +4,15 @@ import 'core/theme.dart';
 import 'data/store.dart';
 import 'ui/screens/login_screen.dart';
 
-class ZurPosApp extends StatelessWidget {
-  const ZurPosApp({super.key, required this.store});
+class RestaurantPosApp extends StatelessWidget {
+  const RestaurantPosApp({super.key, required this.store});
 
   final AppStore store;
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'زُر POS',
+      title: 'Restaurant POS',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
       locale: const Locale('ar'),

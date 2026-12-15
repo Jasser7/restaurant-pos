@@ -1,4 +1,4 @@
-/// Domain models for Zur POS. Every model is immutable and serialises to JSON
+/// Domain models for Restaurant POS. Every model is immutable and serialises to JSON
 /// so the whole application state can be persisted in a single document.
 library;
 

@@ -1,6 +1,6 @@
 {
-    "name": "zur_pos",
-    "short_name": "zur_pos",
+    "name": "Restaurant POS",
+    "short_name": "restaurant_pos",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

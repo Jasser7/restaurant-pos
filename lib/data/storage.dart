@@ -10,7 +10,7 @@ abstract class StateStorage {
 class SharedPreferencesStorage implements StateStorage {
   const SharedPreferencesStorage();
 
-  static const String key = 'zur_pos_state_v1';
+  static const String key = 'restaurant_pos_state_v1';
 
   @override
   Future<String?> read() async {

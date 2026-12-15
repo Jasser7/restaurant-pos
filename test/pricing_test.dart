@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zur_pos/data/models.dart';
-import 'package:zur_pos/domain/pricing.dart';
+import 'package:restaurant_pos/data/models.dart';
+import 'package:restaurant_pos/domain/pricing.dart';
 
 OrderLine line(String id, int price, int qty) =>
     OrderLine(itemId: id, name: id, unitPrice: price, quantity: qty);
@@ -62,13 +62,13 @@ void main() {
 
     test('promo codes resolve case insensitively and respect active flag', () {
       const promos = [
-        PromoCode(code: 'ZUR10', kind: DiscountKind.percent, value: 10),
+        PromoCode(code: 'SAVE10', kind: DiscountKind.percent, value: 10),
         PromoCode(code: 'OLD5', kind: DiscountKind.fixed, value: 500, active: false),
       ];
-      final resolved = Discount.fromPromo('zur10', promos);
+      final resolved = Discount.fromPromo('save10', promos);
       expect(resolved, isNotNull);
       expect(resolved!.value, 10);
-      expect(resolved.label, 'ZUR10');
+      expect(resolved.label, 'SAVE10');
       expect(Discount.fromPromo('OLD5', promos), isNull);
       expect(Discount.fromPromo('NOPE', promos), isNull);
     });

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zur_pos/data/models.dart';
-import 'package:zur_pos/domain/cart.dart';
+import 'package:restaurant_pos/data/models.dart';
+import 'package:restaurant_pos/domain/cart.dart';
 
 MenuItem item(String id, String name, int price) =>
     MenuItem(id: id, categoryId: 'cat', name: name, price: price);

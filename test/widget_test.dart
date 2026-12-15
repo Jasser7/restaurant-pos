@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zur_pos/app.dart';
-import 'package:zur_pos/data/storage.dart';
-import 'package:zur_pos/data/store.dart';
+import 'package:restaurant_pos/app.dart';
+import 'package:restaurant_pos/data/storage.dart';
+import 'package:restaurant_pos/data/store.dart';
 
 void useLargeWindow(WidgetTester tester) {
   tester.view.physicalSize = const Size(1400, 1000);
@@ -20,18 +20,18 @@ void main() {
   testWidgets('starts on the role screen', (tester) async {
     useLargeWindow(tester);
     final store = await buildStore();
-    await tester.pumpWidget(ZurPosApp(store: store));
+    await tester.pumpWidget(RestaurantPosApp(store: store));
     await tester.pumpAndSettle();
 
     expect(find.text('دخول كاشير'), findsOneWidget);
     expect(find.text('دخول مدير (PIN)'), findsOneWidget);
-    expect(find.text('مطعم زُر'), findsOneWidget);
+    expect(find.text('مطعمي'), findsOneWidget);
   });
 
   testWidgets('manager PIN is checked before the till opens', (tester) async {
     useLargeWindow(tester);
     final store = await buildStore();
-    await tester.pumpWidget(ZurPosApp(store: store));
+    await tester.pumpWidget(RestaurantPosApp(store: store));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('دخول مدير (PIN)'));
@@ -57,7 +57,7 @@ void main() {
 
     useLargeWindow(tester);
     final store = await buildStore();
-    await tester.pumpWidget(ZurPosApp(store: store));
+    await tester.pumpWidget(RestaurantPosApp(store: store));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('دخول كاشير'));

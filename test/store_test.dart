@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zur_pos/data/models.dart';
-import 'package:zur_pos/data/storage.dart';
-import 'package:zur_pos/data/store.dart';
-import 'package:zur_pos/domain/pricing.dart';
+import 'package:restaurant_pos/data/models.dart';
+import 'package:restaurant_pos/data/storage.dart';
+import 'package:restaurant_pos/data/store.dart';
+import 'package:restaurant_pos/domain/pricing.dart';
 
 List<OrderLine> lines(int unitPrice, int quantity) => [
       OrderLine(itemId: 'it-kebab', name: 'كباب مشوي', unitPrice: unitPrice, quantity: quantity),

@@ -1,5 +1,5 @@
-name: zur_pos
-description: "Zur POS - an Arabic right-to-left point of sale for small restaurants, with menu management, typed discounts, delivery zones and shift closing reports."
+name: restaurant_pos
+description: "An Arabic right-to-left point of sale for small restaurants, with menu management, typed discounts, delivery zones and shift closing reports."
 publish_to: 'none'
 version: 1.0.0+1
 

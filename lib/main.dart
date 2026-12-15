@@ -7,5 +7,5 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final store = AppStore();
   await store.load();
-  runApp(ZurPosApp(store: store));
+  runApp(RestaurantPosApp(store: store));
 }

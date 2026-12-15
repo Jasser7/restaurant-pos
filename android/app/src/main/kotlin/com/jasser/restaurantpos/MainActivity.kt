@@ -1,4 +1,4 @@
-package app.zur.zur_pos
+package com.jasser.restaurantpos
 
 import io.flutter.embedding.android.FlutterActivity
 

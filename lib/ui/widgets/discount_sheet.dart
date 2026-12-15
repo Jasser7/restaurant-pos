@@ -125,7 +125,7 @@ class _DiscountSheetState extends State<_DiscountSheet> {
             TextField(
               controller: _codeController,
               textCapitalization: TextCapitalization.characters,
-              decoration: InputDecoration(labelText: 'كود الخصم', errorText: _error, hintText: 'ZUR10'),
+              decoration: InputDecoration(labelText: 'كود الخصم', errorText: _error, hintText: 'SAVE10'),
             ),
             const SizedBox(height: 12),
             Wrap(
