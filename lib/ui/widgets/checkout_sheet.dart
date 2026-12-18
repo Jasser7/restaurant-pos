@@ -1,4 +1,7 @@
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:material_ui/material_ui.dart';
+
+import '../../core/print_receipt.dart';
 
 import '../../core/money.dart';
 import '../../core/theme.dart';
@@ -241,13 +244,13 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
                 if (breakdown.discountAmount > 0) ...[
                   const SizedBox(width: 12),
                   Text('خصم ${Money.format(breakdown.discountAmount)}',
-                      style: const TextStyle(fontSize: 12, color: AppColors.danger)),
+                      style: const TextStyle(fontSize: 12, color: AppColors.inkSoft)),
                 ],
               ],
             ),
             const SizedBox(height: 14),
             FilledButton.icon(
-              onPressed: _busy ? null : _confirm,
+              onPressed: _busy || _error != null ? null : _confirm,
               icon: const Icon(Icons.check_circle_outline_rounded, size: 20),
               label: Text(_busy ? 'جاري الحفظ...' : 'تأكيد الدفع وإصدار الفاتورة'),
             ),
@@ -258,13 +261,20 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
   }
 }
 
-Future<void> showReceiptDialog(BuildContext context, Order order) {
+Future<void> showReceiptDialog(
+  BuildContext context,
+  Order order, {
+  required AppStore store,
+}) {
+  final restaurantName = store.restaurantName;
+  final phone = store.restaurantPhone;
+  final text = _receiptText(order, restaurantName, phone);
   return showDialog<void>(
     context: context,
-    builder: (_) => Dialog(
+    builder: (dialogContext) => Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 420),
+        constraints: const BoxConstraints(maxWidth: 440),
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
@@ -288,7 +298,7 @@ Future<void> showReceiptDialog(BuildContext context, Order order) {
                     children: [
                       const Text('تم التحصيل', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
                       Text(
-                        'فاتورة #${order.number} • ${formatTime(order.createdAt)}',
+                        'فاتورة #${order.number} • ${formatDate(order.createdAt)} • ${formatTime(order.createdAt)}',
                         style: const TextStyle(fontSize: 12, color: AppColors.inkSoft),
                       ),
                     ],
@@ -297,54 +307,117 @@ Future<void> showReceiptDialog(BuildContext context, Order order) {
                   Pill(order.method.label, color: AppColors.accent),
                 ],
               ),
-              const SizedBox(height: 16),
-              const Divider(),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 240),
-                child: SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      for (final line in order.lines)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 5),
-                          child: Row(
-                            children: [
-                              Text('${line.quantity}×', style: const TextStyle(color: AppColors.inkSoft)),
-                              const SizedBox(width: 6),
-                              Expanded(child: Text(line.name, style: const TextStyle(fontSize: 13))),
-                              Text(Money.format(line.total), style: const TextStyle(fontSize: 13)),
-                            ],
-                          ),
+              const SizedBox(height: 14),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: AppColors.background,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.line),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      restaurantName,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                    ),
+                    if (phone.isNotEmpty)
+                      Text(
+                        phone,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(fontSize: 12, color: AppColors.inkSoft),
+                      ),
+                    const SizedBox(height: 6),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Pill(order.type.label),
+                        if (order.zoneName.isNotEmpty) ...[
+                          const SizedBox(width: 6),
+                          Pill(order.zoneName, color: AppColors.accent),
+                        ],
+                      ],
+                    ),
+                    const Divider(height: 20),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxHeight: 200),
+                      child: SingleChildScrollView(
+                        child: Column(
+                          children: [
+                            for (final line in order.lines)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 5),
+                                child: Row(
+                                  children: [
+                                    Text('${line.quantity}×', style: const TextStyle(color: AppColors.inkSoft)),
+                                    const SizedBox(width: 6),
+                                    Expanded(child: Text(line.name, style: const TextStyle(fontSize: 13))),
+                                    Text(Money.format(line.total), style: const TextStyle(fontSize: 13)),
+                                  ],
+                                ),
+                              ),
+                          ],
                         ),
+                      ),
+                    ),
+                    const Divider(height: 20),
+                    _row('الإجمالي الفرعي', Money.format(order.subtotal)),
+                    if (order.discountAmount > 0)
+                      _row('الخصم ${order.discountLabel}', '-${Money.format(order.discountAmount)}'),
+                    if (order.deliveryFee > 0)
+                      _row('التوصيل ${order.zoneName}', Money.format(order.deliveryFee)),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        const Text('الإجمالي', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                        const Spacer(),
+                        Text(
+                          Money.format(order.total),
+                          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.primary),
+                        ),
+                      ],
+                    ),
+                    if (order.method == PaymentMethod.cash) ...[
+                      const SizedBox(height: 6),
+                      _row('المدفوع', Money.format(order.paidAmount)),
+                      _row('الباقي', Money.format(order.changeDue)),
                     ],
-                  ),
+                    const SizedBox(height: 4),
+                    _row('الكاشير', order.cashierName),
+                  ],
                 ),
               ),
-              const Divider(),
-              const SizedBox(height: 8),
-              _row('الإجمالي الفرعي', Money.format(order.subtotal)),
-              if (order.discountAmount > 0)
-                _row('الخصم ${order.discountLabel}', '-${Money.format(order.discountAmount)}'),
-              if (order.deliveryFee > 0) _row('التوصيل ${order.zoneName}', Money.format(order.deliveryFee)),
-              const SizedBox(height: 6),
+              const SizedBox(height: 14),
               Row(
                 children: [
-                  const Text('الإجمالي', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-                  const Spacer(),
-                  Text(
-                    Money.format(order.total),
-                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.primary),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () async {
+                        await Clipboard.setData(ClipboardData(text: text));
+                        if (!dialogContext.mounted) return;
+                        ScaffoldMessenger.of(dialogContext).showSnackBar(
+                          const SnackBar(content: Text('الفاتورة اتنسخت — تقدر تلصقها في واتساب')),
+                        );
+                      },
+                      icon: const Icon(Icons.copy_all_rounded, size: 18),
+                      label: const Text('نسخ الفاتورة'),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => printReceipt(text),
+                      icon: const Icon(Icons.print_rounded, size: 18),
+                      label: const Text('طباعة'),
+                    ),
                   ),
                 ],
               ),
-              if (order.method == PaymentMethod.cash) ...[
-                const SizedBox(height: 6),
-                _row('المدفوع', Money.format(order.paidAmount)),
-                _row('الباقي', Money.format(order.changeDue)),
-              ],
-              const SizedBox(height: 16),
+              const SizedBox(height: 8),
               FilledButton(
-                onPressed: () => Navigator.of(context).pop(),
+                onPressed: () => Navigator.of(dialogContext).pop(),
                 child: const Text('تم'),
               ),
             ],
@@ -353,6 +426,38 @@ Future<void> showReceiptDialog(BuildContext context, Order order) {
       ),
     ),
   );
+}
+
+String _receiptText(Order order, String restaurantName, String phone) {
+  final buffer = StringBuffer()
+    ..writeln(restaurantName)
+    ..writeln(phone.isEmpty ? '' : phone)
+    ..writeln('فاتورة #${order.number}')
+    ..writeln('${formatDate(order.createdAt)} ${formatTime(order.createdAt)}')
+    ..writeln('النوع: ${order.type.label}${order.zoneName.isEmpty ? '' : ' - ${order.zoneName}'}')
+    ..writeln('------------------------------');
+  for (final line in order.lines) {
+    buffer.writeln('${line.quantity}× ${line.name}  ${Money.format(line.total)}');
+  }
+  buffer
+    ..writeln('------------------------------')
+    ..writeln('الإجمالي الفرعي  ${Money.format(order.subtotal)}');
+  if (order.discountAmount > 0) {
+    buffer.writeln('الخصم ${order.discountLabel}  -${Money.format(order.discountAmount)}');
+  }
+  if (order.deliveryFee > 0) {
+    buffer.writeln('التوصيل ${order.zoneName}  ${Money.format(order.deliveryFee)}');
+  }
+  buffer
+    ..writeln('الإجمالي  ${Money.format(order.total)}')
+    ..writeln('طريقة الدفع: ${order.method.label}');
+  if (order.method == PaymentMethod.cash) {
+    buffer
+      ..writeln('المدفوع  ${Money.format(order.paidAmount)}')
+      ..writeln('الباقي  ${Money.format(order.changeDue)}');
+  }
+  buffer.writeln('الكاشير: ${order.cashierName}');
+  return buffer.toString();
 }
 
 Widget _row(String label, String value) {
