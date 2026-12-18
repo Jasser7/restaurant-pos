@@ -46,7 +46,8 @@ class ShiftScreen extends StatelessWidget {
           children: [
             _kv('عدد الطلبات', '${record.orderCount}'),
             _kv('إجمالي قبل الخصم', Money.format(record.gross)),
-            _kv('الخصومات', '-${Money.format(record.discounts)}'),
+            _kv('الخصومات',
+                record.discounts == 0 ? Money.format(0) : '-${Money.format(record.discounts)}'),
             _kv('رسوم التوصيل', Money.format(record.deliveryFees)),
             _kv('الصافي', Money.format(record.net)),
             _kv('كاش', Money.format(record.byMethod[PaymentMethod.cash] ?? 0)),
@@ -98,7 +99,7 @@ class ShiftScreen extends StatelessWidget {
                     child: StatCard(
                       label: 'عدد الطلبات',
                       value: '${summary.orderCount}',
-                      caption: '${summary.itemCount} صنف اتباع',
+                      caption: '${Money.items(summary.itemCount)} اتباع',
                       icon: Icons.receipt_long_rounded,
                       color: AppColors.ink,
                     ),
@@ -133,7 +134,8 @@ class ShiftScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     _kv('إجمالي قبل الخصم', Money.format(summary.gross)),
-                    _kv('إجمالي الخصومات', '-${Money.format(summary.discounts)}'),
+                    _kv('إجمالي الخصومات',
+                        summary.discounts == 0 ? Money.format(0) : '-${Money.format(summary.discounts)}'),
                     _kv('رسوم التوصيل', Money.format(summary.deliveryFees)),
                     const Divider(height: 24),
                     _kv('الصافي اللي لازم يكون في الدرج + المحفظة', Money.format(summary.net), bold: true),
