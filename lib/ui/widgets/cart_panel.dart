@@ -40,7 +40,7 @@ class CartPanel extends StatelessWidget {
                 const Text('الطلب', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                 const SizedBox(width: 8),
                 if (!controller.isEmpty)
-                  Pill('${controller.itemCount} صنف', background: AppColors.primarySoft),
+                  Pill(Money.items(controller.itemCount), background: AppColors.primarySoft),
                 const Spacer(),
                 if (!controller.isEmpty)
                   IconButton(
@@ -127,7 +127,6 @@ class CartPanel extends StatelessWidget {
                   _TotalRow(
                     label: 'الخصم (${breakdown.discount.label.isEmpty ? breakdown.discount.kind.label : breakdown.discount.label})',
                     value: -breakdown.discountAmount,
-                    color: AppColors.danger,
                   ),
                 if (controller.type == OrderType.delivery)
                   _TotalRow(label: 'التوصيل', value: breakdown.deliveryFee),
@@ -153,13 +152,36 @@ class CartPanel extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 12),
+                if (controller.type == OrderType.delivery && controller.zone == null)
+                  const Padding(
+                    padding: EdgeInsets.only(bottom: 8),
+                    child: Row(
+                      children: [
+                        Icon(Icons.info_outline_rounded, size: 16, color: AppColors.accent),
+                        SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            'اختار منطقة التوصيل الأول عشان رسوم التوصيل تتضاف',
+                            style: TextStyle(fontSize: 12, color: AppColors.accent),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton.icon(
-                    onPressed: controller.isEmpty ? null : onPay,
+                    onPressed: controller.isEmpty ||
+                            (controller.type == OrderType.delivery && controller.zone == null)
+                        ? null
+                        : onPay,
                     icon: const Icon(Icons.payments_rounded, size: 20),
                     label: Text(
-                      controller.isEmpty ? 'ابدأ بإضافة أصناف' : 'تحصيل ${Money.format(breakdown.total)}',
+                      controller.isEmpty
+                          ? 'ابدأ بإضافة أصناف'
+                          : controller.type == OrderType.delivery && controller.zone == null
+                              ? 'اختار منطقة التوصيل'
+                              : 'تحصيل ${Money.format(breakdown.total)}',
                     ),
                   ),
                 ),
@@ -266,12 +288,12 @@ class _CartLineTile extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 6),
-          _QtyButton(icon: Icons.remove_rounded, onTap: onDecrement),
+          _QtyButton(icon: Icons.remove_rounded, label: 'تقليل الكمية', onTap: onDecrement),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6),
             child: Text('${line.quantity}', style: const TextStyle(fontWeight: FontWeight.w700)),
           ),
-          _QtyButton(icon: Icons.add_rounded, onTap: onIncrement),
+          _QtyButton(icon: Icons.add_rounded, label: 'زيادة الكمية', onTap: onIncrement),
           const SizedBox(width: 8),
           Expanded(
             flex: 3,
@@ -290,25 +312,33 @@ class _CartLineTile extends StatelessWidget {
 }
 
 class _QtyButton extends StatelessWidget {
-  const _QtyButton({required this.icon, required this.onTap});
+  const _QtyButton({required this.icon, required this.onTap, required this.label});
 
   final IconData icon;
   final VoidCallback onTap;
+  final String label;
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        width: 26,
-        height: 26,
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: AppColors.line),
+    return Semantics(
+      button: true,
+      label: label,
+      child: Tooltip(
+        message: label,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(9),
+          child: Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(9),
+              border: Border.all(color: AppColors.line),
+            ),
+            child: Icon(icon, size: 18),
+          ),
         ),
-        child: Icon(icon, size: 16),
       ),
     );
   }
@@ -367,11 +397,10 @@ class _DiscountRow extends StatelessWidget {
 }
 
 class _TotalRow extends StatelessWidget {
-  const _TotalRow({required this.label, required this.value, this.color});
+  const _TotalRow({required this.label, required this.value});
 
   final String label;
   final int value;
-  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -383,7 +412,7 @@ class _TotalRow extends StatelessWidget {
           const Spacer(),
           Text(
             Money.format(value),
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: color ?? AppColors.ink),
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.ink),
           ),
         ],
       ),
