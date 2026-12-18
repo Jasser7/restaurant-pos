@@ -1,5 +1,8 @@
 # Restaurant POS
 
+**التجربة الحية:** https://jasser7.github.io/restaurant-pos/
+
+
 An Arabic, right-to-left point of sale for a small restaurant. It covers the whole
 counter shift: take the order, apply a discount, add a delivery zone, collect cash or
 InstaPay, print the receipt, and close the shift with a report.
