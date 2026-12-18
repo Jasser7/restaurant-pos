@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme.dart';
+import '../../data/seed.dart';
 import '../../data/store.dart';
 import '../session.dart';
 import 'pos_screen.dart';
@@ -105,10 +106,10 @@ class _BrandHero extends StatelessWidget {
         ),
         const SizedBox(height: 24),
         const Text(
-          'Restaurant POS',
+          'نقطة بيع المطعم',
           style: TextStyle(
             color: Colors.white,
-            fontSize: 40,
+            fontSize: 38,
             fontWeight: FontWeight.w700,
             height: 1.1,
           ),
@@ -184,6 +185,7 @@ class _LoginCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDefaultPin = store.managerPin == Seed.managerPin;
     return Container(
       width: 380,
       padding: const EdgeInsets.all(28),
@@ -225,12 +227,14 @@ class _LoginCard extends StatelessWidget {
             icon: const Icon(Icons.admin_panel_settings_outlined, size: 20),
             label: const Text('دخول مدير (PIN)'),
           ),
-          const SizedBox(height: 18),
-          Text(
-            'PIN المدير الافتراضي 2468 — يتغير من إعدادات المطعم.',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 12, color: AppColors.inkSoft.withValues(alpha: 0.9)),
-          ),
+          if (isDefaultPin) ...[
+            const SizedBox(height: 18),
+            Text(
+              'نسخة تجريبية ببيانات وهمية — دخول المدير بـ 2468، وغيّره من إعدادات المطعم.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 12, color: AppColors.inkSoft.withValues(alpha: 0.9)),
+            ),
+          ],
         ],
       ),
     );
