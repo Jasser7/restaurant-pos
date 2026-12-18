@@ -10,7 +10,7 @@ class PosController extends ChangeNotifier {
   PosController({Cart? cart}) : _cart = cart ?? Cart();
 
   final Cart _cart;
-  OrderType _type = OrderType.takeaway;
+  OrderType _type = OrderType.dineIn;
   DeliveryZone? _zone;
   Discount _discount = const Discount.none();
   String _note = '';
@@ -89,7 +89,7 @@ class PosController extends ChangeNotifier {
     _cart.clear();
     _discount = const Discount.none();
     _note = '';
-    _type = OrderType.takeaway;
+    _type = OrderType.dineIn;
     _zone = null;
     notifyListeners();
   }
