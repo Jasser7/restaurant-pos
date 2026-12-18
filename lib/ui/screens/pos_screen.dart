@@ -64,7 +64,7 @@ class _PosScreenState extends State<PosScreen> {
       session: widget.session,
     );
     if (order != null && mounted) {
-      await showReceiptDialog(context, order);
+      await showReceiptDialog(context, order, store: widget.store);
     }
   }
 
@@ -540,11 +540,12 @@ class _ItemCard extends StatelessWidget {
               ),
               Row(
                 children: [
-                  Flexible(
+                  Expanded(
                     child: Text(
                       Money.format(item.price),
                       maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      softWrap: false,
+                      overflow: TextOverflow.fade,
                       style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
@@ -553,7 +554,6 @@ class _ItemCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 6),
-                  const Spacer(),
                   Container(
                     width: 26,
                     height: 26,
