@@ -36,6 +36,14 @@ class Money {
     return '$sign${abs ~/ 100}.${(abs % 100).toString().padLeft(2, '0')}';
   }
 
+  /// Arabic count of items: 1 -> "صنف واحد", 2 -> "صنفين", 3-10 -> "3 أصناف".
+  static String items(int count) {
+    if (count == 1) return 'صنف واحد';
+    if (count == 2) return 'صنفين';
+    if (count >= 3 && count <= 10) return '$count أصناف';
+    return '$count صنفًا';
+  }
+
   static String _group(String digits) {
     final buffer = StringBuffer();
     for (var i = 0; i < digits.length; i++) {
