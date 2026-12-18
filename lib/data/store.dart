@@ -27,6 +27,7 @@ class AppStore extends ChangeNotifier {
   final List<ShiftRecord> _shifts = [];
 
   String _restaurantName = Seed.restaurantName;
+  String _restaurantPhone = '';
   String _managerPin = Seed.managerPin;
   int _nextOrderNumber = 1;
   bool _loaded = false;
@@ -34,6 +35,7 @@ class AppStore extends ChangeNotifier {
 
   bool get isLoaded => _loaded;
   String get restaurantName => _restaurantName;
+  String get restaurantPhone => _restaurantPhone;
   String get managerPin => _managerPin;
   int get nextOrderNumber => _nextOrderNumber;
 
@@ -109,6 +111,7 @@ class AppStore extends ChangeNotifier {
   Map<String, dynamic> toJson() => {
         'version': 1,
         'restaurantName': _restaurantName,
+        'restaurantPhone': _restaurantPhone,
         'managerPin': _managerPin,
         'nextOrderNumber': _nextOrderNumber,
         'categories': _categories.map((c) => c.toJson()).toList(),
@@ -121,6 +124,7 @@ class AppStore extends ChangeNotifier {
 
   void _fromJson(Map<String, dynamic> json) {
     _restaurantName = json['restaurantName'] as String? ?? Seed.restaurantName;
+    _restaurantPhone = json['restaurantPhone'] as String? ?? '';
     _managerPin = json['managerPin'] as String? ?? Seed.managerPin;
     _nextOrderNumber = (json['nextOrderNumber'] as num?)?.toInt() ?? 1;
     _categories
@@ -209,6 +213,18 @@ class AppStore extends ChangeNotifier {
     _nextOrderNumber += 1;
     await _commit();
     return order;
+  }
+
+  /// Voids a recorded order. The order stays in the list for the audit trail but
+  /// is left out of the shift totals, which is how a mis-rung order is corrected
+  /// after the customer has already paid.
+  Future<Order?> voidOrder(String id) async {
+    final index = _orders.indexWhere((order) => order.id == id);
+    if (index == -1) return null;
+    final voided = _orders[index].copyWith(settled: false);
+    _orders[index] = voided;
+    await _commit();
+    return voided;
   }
 
   /// Closes the open shift, stores its totals and empties the order list.
@@ -309,9 +325,12 @@ class AppStore extends ChangeNotifier {
 
   // ---------------------------------------------------------------- settings
 
-  Future<void> updateSettings({String? restaurantName, String? managerPin}) async {
+  Future<void> updateSettings({String? restaurantName, String? restaurantPhone, String? managerPin}) async {
     if (restaurantName != null && restaurantName.trim().isNotEmpty) {
       _restaurantName = restaurantName.trim();
+    }
+    if (restaurantPhone != null) {
+      _restaurantPhone = restaurantPhone.trim();
     }
     if (managerPin != null && managerPin.length >= 4) {
       _managerPin = managerPin;
