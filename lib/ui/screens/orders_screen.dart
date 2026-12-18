@@ -77,7 +77,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                     separatorBuilder: (_, _) => const SizedBox(height: 10),
                     itemBuilder: (context, index) => _OrderTile(
                       order: orders[index],
-                      onTap: () => _showOrder(context, orders[index]),
+                      onTap: () => _showOrder(orders[index]),
                     ),
                   ),
           ),
@@ -86,8 +86,8 @@ class _OrdersScreenState extends State<OrdersScreen> {
     );
   }
 
-  void _showOrder(BuildContext context, Order order) {
-    showModalBottomSheet<void>(
+  Future<void> _showOrder(Order order) async {
+    final action = await showModalBottomSheet<String>(
       context: context,
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
@@ -130,8 +130,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
             const SizedBox(height: 8),
             _kv('الإجمالي الفرعي', Money.format(order.subtotal)),
             if (order.discountAmount > 0)
-              _kv('الخصم ${order.discountLabel}', '-${Money.format(order.discountAmount)}',
-                  color: AppColors.danger),
+              _kv('الخصم ${order.discountLabel}', '-${Money.format(order.discountAmount)}'),
             if (order.deliveryFee > 0) _kv('التوصيل ${order.zoneName}', Money.format(order.deliveryFee)),
             const SizedBox(height: 8),
             Row(
@@ -162,10 +161,67 @@ class _OrdersScreenState extends State<OrdersScreen> {
             const SizedBox(height: 10),
             Text('الكاشير: ${order.cashierName}',
                 style: const TextStyle(fontSize: 12, color: AppColors.inkSoft)),
+            const SizedBox(height: 14),
+            if (order.settled)
+              OutlinedButton.icon(
+                onPressed: () => Navigator.of(context).pop('void'),
+                icon: const Icon(Icons.cancel_outlined, size: 18),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.danger,
+                  side: BorderSide(color: AppColors.danger.withValues(alpha: 0.4)),
+                  minimumSize: const Size(0, 46),
+                ),
+                label: const Text('إلغاء الطلب واستبعاده من الوردية'),
+              )
+            else
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppColors.danger.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(Icons.block_rounded, size: 16, color: AppColors.danger),
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'الطلب ده ملغي ومش داخل في حسابات الوردية',
+                        style: TextStyle(fontSize: 12, color: AppColors.danger),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
           ],
         ),
       ),
     );
+    if (!mounted || action != 'void') return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('إلغاء الطلب'),
+        content: Text(
+          'فاتورة #${order.number} بـ ${Money.format(order.total)} هتتشال من حسابات الوردية '
+          'وهتفضل في السجل كملغية. مش هينفع ترجعها تاني.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('رجوع'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
+            child: const Text('الغي الطلب'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await widget.store.voidOrder(order.id);
+    if (mounted) setState(() {});
   }
 
   Widget _kv(String label, String value, {Color? color}) {
@@ -272,10 +328,17 @@ class _OrderTile extends StatelessWidget {
               children: [
                 Text(
                   Money.format(order.total),
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.primary),
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: order.settled ? AppColors.primary : AppColors.inkSoft,
+                    decoration: order.settled ? null : TextDecoration.lineThrough,
+                  ),
                 ),
                 const SizedBox(height: 4),
-                Pill(order.method.label, color: AppColors.accent),
+                order.settled
+                    ? Pill(order.method.label, color: AppColors.accent)
+                    : const Pill('ملغي', color: AppColors.danger),
               ],
             ),
           ],
