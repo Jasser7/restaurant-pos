@@ -140,7 +140,7 @@ class _ItemsTab extends StatelessWidget {
       children: [
         Row(
           children: [
-            Text('${store.items.length} صنف في المنيو',
+            Text('${Money.items(store.items.length)} في المنيو',
                 style: const TextStyle(fontSize: 14, color: AppColors.inkSoft)),
             const Spacer(),
             FilledButton.icon(
@@ -350,7 +350,7 @@ class _ZonesTab extends StatelessWidget {
       children: [
         Row(
           children: [
-            Text('${store.zones.length} منطقة توصيل',
+            Text(store.zones.length == 1 ? 'منطقة توصيل واحدة' : '${store.zones.length} مناطق توصيل',
                 style: const TextStyle(fontSize: 14, color: AppColors.inkSoft)),
             const Spacer(),
             FilledButton.icon(
@@ -381,10 +381,12 @@ class _ZonesTab extends StatelessWidget {
                   const Spacer(),
                   Text(Money.format(zone.fee), style: const TextStyle(fontWeight: FontWeight.w700)),
                   IconButton(
+                    tooltip: 'تعديل المنطقة',
                     onPressed: () => _edit(context, zone: zone),
                     icon: const Icon(Icons.edit_outlined, size: 18),
                   ),
                   IconButton(
+                    tooltip: 'حذف المنطقة',
                     onPressed: () => store.deleteZone(zone.id),
                     icon: const Icon(Icons.delete_outline_rounded, size: 18, color: AppColors.danger),
                   ),
@@ -521,11 +523,13 @@ class _SettingsTab extends StatefulWidget {
 
 class _SettingsTabState extends State<_SettingsTab> {
   late final TextEditingController _name = TextEditingController(text: widget.store.restaurantName);
+  late final TextEditingController _phone = TextEditingController(text: widget.store.restaurantPhone);
   final TextEditingController _pin = TextEditingController();
 
   @override
   void dispose() {
     _name.dispose();
+    _phone.dispose();
     _pin.dispose();
     super.dispose();
   }
@@ -543,6 +547,14 @@ class _SettingsTabState extends State<_SettingsTab> {
         ),
         const SizedBox(height: 12),
         TextField(
+          controller: _phone,
+          keyboardType: TextInputType.phone,
+          decoration: const InputDecoration(
+            labelText: 'تليفون المطعم (بيظهر على الفاتورة)',
+          ),
+        ),
+        const SizedBox(height: 12),
+        TextField(
           controller: _pin,
           keyboardType: TextInputType.number,
           obscureText: true,
@@ -553,6 +565,7 @@ class _SettingsTabState extends State<_SettingsTab> {
           onPressed: () async {
             await widget.store.updateSettings(
               restaurantName: _name.text,
+              restaurantPhone: _phone.text,
               managerPin: _pin.text.trim().length >= 4 ? _pin.text.trim() : null,
             );
             if (!context.mounted) return;
